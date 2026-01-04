@@ -2,13 +2,9 @@ package main
 
 import (
 	"context"
-	"fmt"
 	"log"
-	"time"
 
-	"github.com/google/uuid"
 	"github.com/sevaergdm/event-platform/internal/config"
-	"github.com/sevaergdm/event-platform/internal/events"
 )
 
 const PROJECT_NAME = "local-project"
@@ -23,36 +19,29 @@ func main() {
 	}
 	defer cfg.Close()
 
-	publisher := cfg.PubSub.CreatePublisher(TOPIC_NAME)
-	defer publisher.Stop()
+	producer := cfg.PubSub.NewProducer(TOPIC_NAME)
+	defer producer.Publisher.Stop()
 
-	message := events.CloudEvent{
-		SpecVersion:     "1.0",
-		Type:            "com.ecommerce.order.created.v1",
-		Source:          "/services/order-service",
-		Id:              uuid.New(),
-		Time:            time.Now().UTC(),
-		DataContentType: "application/json",
-		Data: events.EventData{
-			AggregateId:    "order_12345",
-			SequenceNumber: 1,
-			CustomerId:     "cust_789",
-			TotalAmountUsd: 59.98,
-		},
+	if err := producer.PublishOrderCreated(ctx, "order_123", "cust_1", 100.0); err != nil {
+		log.Fatalf("failed to publish event: %v", err)
 	}
+	log.Printf("Successfully published message\n")
 
-	msgId, err := events.PublishEvent(ctx, publisher, message)
-	if err != nil {
-		log.Fatalf("unable to publish message: %v", err)
+	if err := producer.PublishOrderUpdated(ctx, "order_123", "cust_1", 150.0); err != nil {
+		log.Fatalf("failed to publish event: %v", err)
 	}
+	log.Printf("Successfully published message\n")
 
-	fmt.Printf("Successfully published message with Id %s\n", msgId)
-
-	msgId2, err := events.PublishEvent(ctx, publisher, message)
-	if err != nil {
-		log.Fatalf("unable to publish message: %v", err)
+	if err := producer.PublishOrderUpdated(ctx, "order_123", "cust_1", 200.0); err != nil {
+		log.Fatalf("failed to publish event: %v", err)
 	}
+	log.Printf("Successfully published message\n")
 
-	fmt.Printf("Successfully published message with Id %s\n", msgId2)
+	if err := producer.PublishOrderCreated(ctx, "order_456", "cust_2", 50.0); err != nil {
+		log.Fatalf("failed to publish event: %v", err)
+	}
+	log.Printf("Successfully published message\n")
+
+	log.Printf("All messages published!\n")
 
 }

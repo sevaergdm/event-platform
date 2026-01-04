@@ -11,7 +11,8 @@ const PROJECT_NAME = "local-project"
 const TOPIC_NAME = "order.events.v1"
 const SUBSCRIPTION_NAME = "order.subscription.v1"
 const BQ_DATASET = "orders_raw"
-const BQ_TABLE = "events"
+const BQ_EVENTS_TABLE = "events"
+const BQ_AGG_TABLE = "aggregate_state"
 
 func main() {
 	ctx := context.Background()
@@ -32,7 +33,12 @@ func main() {
 		log.Fatalf("Failed to create BigQuery dataset: %v\n", err)
 	}
 
-	err = cfg.BigQuery.CreateTable(ctx, BQ_DATASET, BQ_TABLE)
+	err = cfg.BigQuery.CreateTable(ctx, BQ_DATASET, BQ_EVENTS_TABLE)
+	if err != nil {
+		log.Fatalf("Failed to create BigQuery table: %v\n", err)
+	}
+
+	err = cfg.BigQuery.CreateTable(ctx, BQ_DATASET, BQ_AGG_TABLE)
 	if err != nil {
 		log.Fatalf("Failed to create BigQuery table: %v\n", err)
 	}

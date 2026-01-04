@@ -17,8 +17,18 @@ type OrdersRawEvent struct {
 	IngestionTime          time.Time        `bigquery:"ingestion_time"`
 	AggregateId            string           `bigquery:"aggregate_id"`
 	Data                   events.EventData `bigquery:"data"`
+	SequenceNumber				 int							`bigquery:"sequence_number"`
 	IsLateArrival          bool             `bigquery:"is_late_arrival"`
 	ProcessingDelaySeconds int              `bigquery:"processing_delay_seconds"`
+}
+
+type AggregateState struct {
+	AggregateId        string    `bigquery:"aggregate_id"`
+	LastSequenceNumber int       `bigquery:"last_sequence_number"`
+	LastEventId        string    `bigquery:"last_event_id"`
+	LastEventTime      time.Time `bigquery:"last_event_time"`
+	TotalEvents        int       `bigquery:"total_events"`
+	UpdatedAt          time.Time `bigquery:"updated_at"`
 }
 
 type Service struct {
@@ -41,7 +51,6 @@ func NewService(ctx context.Context, projectId string) (*Service, error) {
 func (s *Service) Close() error {
 	return s.client.Close()
 }
-
 
 func (s *Service) CreateDataset(ctx context.Context, datasetName string) error {
 	dataset := s.client.Dataset(datasetName)

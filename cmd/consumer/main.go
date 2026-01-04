@@ -19,7 +19,7 @@ const PROJECT_NAME = "local-project"
 const TOPIC_NAME = "order.events.v1"
 const SUBSCRIPTION_NAME = "order.subscription.v1"
 const BQ_DATASET = "orders_raw"
-const BQ_TABLE = "events"
+const BQ_EVENTS_TABLE = "events"
 
 func main() {
 	ctx := context.Background()
@@ -67,7 +67,7 @@ func main() {
 			}
 
 			formattedEvent := bigquery.FormatBigQueryInsert(eventData)
-			if err := cfg.BigQuery.InsertRow(ctx, BQ_DATASET, BQ_TABLE, &formattedEvent); err != nil {
+			if err := cfg.BigQuery.InsertRow(ctx, BQ_DATASET, BQ_EVENTS_TABLE, &formattedEvent); err != nil {
 				log.Printf("Failed to insert event into Bigquery: %v\n", err)
 				m.Nack()
 				return
